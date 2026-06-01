@@ -98,13 +98,15 @@
       width: 100%;
     }
     .nav-logo {
-      font-family: var(--font-head);
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
     }
-    .nav-logo span { color: var(--accent); }
+    .nav-logo img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
     .nav-links {
       display: flex;
       align-items: center;
@@ -120,6 +122,7 @@
       transition: all 0.2s;
     }
     .nav-links a:hover { color: var(--primary); background: var(--bg-alt); }
+    .nav-links a.active { color: var(--secondary); background: rgba(46,125,104,0.1); font-weight: 600; }
     .nav-links .btn-nav {
       background: var(--primary);
       color: white !important;
@@ -247,6 +250,38 @@
       border: 2px solid var(--border);
     }
     .btn-outline:hover { border-color: var(--accent); color: var(--secondary); background: rgba(91,160,138,0.06); }
+    .btn-download {
+      background: var(--gold);
+      color: #1A2B35;
+      box-shadow: 0 4px 16px rgba(200,168,80,0.3);
+      border: none; cursor: pointer; font-family: var(--font-body);
+    }
+    .btn-download:hover { background: #b8942e; color: white; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,168,80,0.4); }
+    .cv-btn-wrap { position: relative; display: inline-block; }
+    .cv-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      min-width: 180px;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .cv-menu.open { display: block; }
+    .cv-menu a {
+      display: block;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .cv-menu a:hover { background: var(--bg-alt); color: var(--primary); }
 
     /* Hero photo */
     .hero-photo-wrap {
@@ -497,6 +532,70 @@
     }
     .skill-chip:hover { background: var(--accent); color: white; border-color: var(--accent); }
 
+    /* ── Certifications ─────────────────────────────────────── */
+    .cert-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .cert-filter-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cert-filter-btn:hover,
+    .cert-filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .cert-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .cert-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .cert-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .cert-name { font-weight: 600; font-size: 0.88rem; color: var(--text); line-height: 1.4; margin-bottom: 4px; }
+    .cert-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .cert-category {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(91,160,138,0.1);
+      color: var(--secondary);
+      margin-top: 6px;
+    }
+    /* cert-grid responsive handled in main breakpoints below */
+
     /* ── Awards ─────────────────────────────────────────────── */
     .awards-grid {
       display: grid;
@@ -543,11 +642,30 @@
     .edu-icon {
       width: 64px; height: 64px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: white;
+      background: white;
+      border: 2px solid var(--border);
       display: flex; align-items: center; justify-content: center;
       font-size: 1.6rem;
       flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .edu-icon img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      padding: 6px;
+    }
+    .company-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .company-logo-wrap img {
+      width: 22px; height: 22px;
+      border-radius: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: white;
     }
     .edu-degree { font-weight: 700; font-size: 1.05rem; color: var(--primary); margin-bottom: 4px; }
     .edu-school { font-size: 0.9rem; font-weight: 600; color: var(--secondary); margin-bottom: 4px; }
@@ -622,14 +740,104 @@
     }
     .fade-in.visible { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 860px) {
+    /* ── Hamburger button ───────────────────────────────────── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      transition: background 0.2s;
+    }
+    .nav-hamburger:hover { background: var(--bg-alt); }
+    .nav-hamburger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.25s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .hero-photo-bg { width: 240px; height: 240px; }
+      .cert-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── Mobile (≤ 768px) ───────────────────────────────────── */
+    @media (max-width: 768px) {
+      :root { --nav-h: 60px; }
+      .container { padding: 0 16px; }
+      section { padding: 56px 0; }
+      .section-header { margin-bottom: 36px; }
+
+      /* Nav */
+      .nav-hamburger { display: flex; }
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: var(--nav-h); left: 0; right: 0;
+        background: rgba(245,248,246,0.98);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 0 16px;
+        z-index: 999;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li a { padding: 12px 20px; border-radius: 0; display: block; font-size: 0.95rem; }
+      .nav-links .btn-nav { margin: 8px 16px 0; border-radius: 999px; text-align: center; }
+
+      /* Hero */
       .hero-grid { grid-template-columns: 1fr; }
       .hero-photo-wrap { display: none; }
+      .hero-name { font-size: clamp(2.2rem, 8vw, 3rem); }
+      .hero-summary { font-size: 0.92rem; }
+      .hero-cta { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .hero-cta .btn, .hero-cta .cv-btn-wrap { width: 100%; }
+      .hero-cta .btn { justify-content: center; }
+      .btn-download { width: 100%; justify-content: center; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 36px; padding-top: 28px; }
+      .stat-value { font-size: 1.6rem; }
+
+      /* Timeline */
+      .timeline::before { left: 18px; }
+      .tl-item { gap: 16px; margin-bottom: 28px; }
+      .tl-dot { width: 40px; height: 40px; font-size: 1rem; }
+      .tl-content { padding: 16px 18px; }
+      .tl-header { flex-direction: column; gap: 6px; }
+
+      /* Grids */
+      .projects-grid { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .cert-grid { grid-template-columns: 1fr; }
+      .awards-grid { grid-template-columns: 1fr; }
+
+      /* Education */
+      .edu-card { flex-direction: column; gap: 16px; padding: 24px; }
+
+      /* Contact */
+      .contact-grid { gap: 12px; }
+      .contact-item { min-width: unset; width: 100%; }
+    }
+
+    /* ── Small mobile (≤ 480px) ─────────────────────────────── */
+    @media (max-width: 480px) {
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
-      .projects-grid, .skills-grid, .awards-grid { grid-template-columns: 1fr; }
-      .timeline::before { left: 20px; }
-      .tl-dot { width: 42px; height: 42px; }
-      .edu-card { flex-direction: column; }
+      .hero-badge { font-size: 0.7rem; }
+      .cert-filters { gap: 6px; }
+      .cert-filter-btn { font-size: 0.72rem; padding: 4px 10px; }
+      .award-card { padding: 16px; gap: 12px; }
+      .award-icon { width: 40px; height: 40px; font-size: 1.5rem; }
     }
   </style>
 </head>
@@ -638,7 +846,12 @@
 <!-- ── Navbar ─────────────────────────────────────────────── -->
 <nav id="navbar">
   <div class="container">
-    <div class="nav-logo" id="nav-logo">PP<span>.</span></div>
+    <a href="#hero" class="nav-logo" id="nav-logo">
+      <img src="assets/Piman logo icon.png" alt="Piman Pulsirisombut" />
+    </a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
     <ul class="nav-links" id="nav-links"></ul>
   </div>
 </nav>
@@ -655,6 +868,13 @@
         <p class="hero-summary" id="hero-summary"></p>
         <div class="hero-cta">
           <a href="#projects" class="btn btn-primary">View Projects</a>
+          <div class="cv-btn-wrap">
+  <button class="btn btn-download" onclick="toggleCVMenu(event)">⬇ Download CV ▾</button>
+  <div class="cv-menu" id="cv-menu">
+    <a href="assets/Piman CV Master.pdf" download>⬇ Download</a>
+    <a href="assets/Piman CV Master.pdf" target="_blank" rel="noopener">👁 View in Browser</a>
+  </div>
+</div>
           <a href="#contact" class="btn btn-outline">Get in Touch</a>
         </div>
         <div class="hero-stats" id="hero-stats"></div>
@@ -676,7 +896,7 @@
       <span class="label">Career Journey</span>
       <h2>Work Experience</h2>
       <div class="divider"></div>
-      <p>4+ years building core banking infrastructure at one of Thailand's largest fintech groups</p>
+      <p>Business Analyst · Technology Consultant · Lending Systems Specialist</p>
     </div>
     <div class="timeline" id="timeline"></div>
   </div>
@@ -704,6 +924,20 @@
       <div class="divider"></div>
     </div>
     <div class="skills-grid" id="skills-grid"></div>
+  </div>
+</section>
+
+<!-- ── Certifications ─────────────────────────────────────── -->
+<section id="certifications">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="label">Continuous Learning</span>
+      <h2>Certifications</h2>
+      <div class="divider"></div>
+      <p>15 courses completed at KBTG — spanning AI, Business Analysis, Data, and Leadership</p>
+    </div>
+    <div class="cert-filters" id="cert-filters"></div>
+    <div class="cert-grid" id="cert-grid"></div>
   </div>
 </section>
 
@@ -747,15 +981,6 @@
 
 <footer id="footer"></footer>
 
-<!-- ── Floating Edit Button ──────────────────────────────── -->
-<a href="editor.html" id="edit-fab" title="Edit Portfolio" style="
-  position:fixed; bottom:28px; right:28px; z-index:999;
-  width:52px; height:52px; border-radius:50%;
-  background:var(--primary); color:white;
-  display:flex; align-items:center; justify-content:center;
-  font-size:1.2rem; box-shadow:0 4px 20px rgba(29,78,94,0.35);
-  text-decoration:none; transition:all 0.2s;
-" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">✏️</a>
 
 <!-- ── Render Script ───────────────────────────────────────── -->
 <script>
@@ -769,9 +994,9 @@
   if (!P) { document.body.innerHTML = '<p style="padding:2rem;color:red">Error: data/data.js not loaded.</p>'; return; }
 
   // Nav
-  const navLinks = ['experience','projects','skills','awards','education','contact'];
-  const navLabels = { experience:'Experience', projects:'Projects', skills:'Skills', awards:'Awards', education:'Education', contact:'Contact' };
-  document.getElementById('nav-logo').innerHTML = P.name.split(' ').map(w=>w[0]).join('') + '<span>.</span>';
+  const navLinks = ['experience','projects','skills','certifications','awards','education','contact'];
+  const navLabels = { experience:'Experience', projects:'Projects', skills:'Skills', certifications:'Certs', awards:'Awards', education:'Education', contact:'Contact' };
+  // nav logo is static HTML — no override needed
   document.getElementById('nav-links').innerHTML = navLinks.map(id =>
     `<li><a href="#${id}">${navLabels[id]}</a></li>`
   ).join('') + `<li><a href="mailto:${P.email}" class="btn-nav">Contact Me</a></li>`;
@@ -791,8 +1016,16 @@
     </div>`).join('');
 
   // Timeline
+  const companyLogos = {
+    "KASIKORN Business-Technology Group (KBTG)": "assets/KBTG logo.jpg",
+  };
   const tl = document.getElementById('timeline');
-  tl.innerHTML = P.experience.map((e, i) => `
+  tl.innerHTML = P.experience.map((e, i) => {
+    const logo = companyLogos[e.company];
+    const companyHtml = logo
+      ? `<span class="company-logo-wrap"><img src="${logo}" alt="${e.company} logo" />${e.company}</span>`
+      : e.company;
+    return `
     <div class="tl-item fade-in">
       <div class="tl-dot">${i === 0 ? 'NOW' : ['🏢','💼','🔬'][i-1] || '📌'}</div>
       <div class="tl-content">
@@ -800,12 +1033,13 @@
           <span class="tl-role">${e.role}</span>
           <span class="tl-period">${e.period}</span>
         </div>
-        <div class="tl-company">${e.company}</div>
+        <div class="tl-company">${companyHtml}</div>
         <div class="tl-loc">📍 ${e.location} · ${e.type}</div>
         <ul class="tl-bullets">${e.highlights.map(h => `<li>${h}</li>`).join('')}</ul>
         <div class="tl-tags">${e.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   // Projects
   document.getElementById('projects-grid').innerHTML = P.projects.map(proj => `
@@ -836,6 +1070,42 @@
       <div class="skill-chips">${chips.map(c => `<span class="skill-chip">${c}</span>`).join('')}</div>
     </div>`).join('');
 
+  // Certifications
+  const certIcons = {
+    "AI & Technology": "🤖",
+    "Business Analysis": "📋",
+    "Data & Analytics": "📊",
+    "Project & Delivery": "🚀",
+    "Communication": "🗣️",
+    "Finance & Innovation": "🏦"
+  };
+  const categories = ["All", ...new Set(P.certifications.map(c => c.category))];
+  document.getElementById('cert-filters').innerHTML = categories.map((cat, i) =>
+    `<button class="cert-filter-btn ${i===0?'active':''}" onclick="filterCerts('${cat}',this)">${cat}</button>`
+  ).join('');
+
+  function renderCerts(filter) {
+    const filtered = filter === 'All' ? P.certifications : P.certifications.filter(c => c.category === filter);
+    document.getElementById('cert-grid').innerHTML = filtered.map(c => `
+      <div class="cert-card fade-in">
+        <div class="cert-icon">${certIcons[c.category] || '📜'}</div>
+        <div>
+          <div class="cert-name">${c.name}</div>
+          <div class="cert-meta">${c.issuer} · ${c.date}</div>
+          <span class="cert-category">${c.category}</span>
+        </div>
+      </div>`).join('');
+    document.querySelectorAll('#cert-grid .fade-in').forEach(el => {
+      setTimeout(() => el.classList.add('visible'), 50);
+    });
+  }
+  window.filterCerts = function(cat, btn) {
+    document.querySelectorAll('.cert-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCerts(cat);
+  };
+  renderCerts('All');
+
   // Awards
   document.getElementById('awards-grid').innerHTML = P.awards.map(a => `
     <div class="award-card fade-in">
@@ -848,17 +1118,26 @@
     </div>`).join('');
 
   // Education
-  document.getElementById('education-list').innerHTML = P.education.map(e => `
+  const schoolLogos = {
+    "Chulalongkorn University": "assets/Chula logo.png",
+  };
+  document.getElementById('education-list').innerHTML = P.education.map(e => {
+    const logo = schoolLogos[e.school];
+    const iconHtml = logo
+      ? `<div class="edu-icon"><img src="${logo}" alt="${e.school} logo" /></div>`
+      : `<div class="edu-icon">🎓</div>`;
+    return `
     <div class="edu-card fade-in">
-      <div class="edu-icon">🎓</div>
+      ${iconHtml}
       <div>
         <div class="edu-degree">${e.degree}</div>
         <div class="edu-school">${e.school}</div>
         <div class="edu-meta">📍 ${e.location} · ${e.period}</div>
-        <span class="edu-gpa">GPA: ${e.gpa}</span>
-        <p class="edu-note">${e.note}</p>
+        ${e.gpa ? `<span class="edu-gpa">GPA: ${e.gpa}</span>` : ''}
+        ${e.note ? `<p class="edu-note">${e.note}</p>` : ''}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   // Contact
   document.getElementById('contact-grid').innerHTML = [
@@ -884,6 +1163,20 @@
   }, { threshold: 0.12 });
   document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
+  // Active nav on scroll
+  const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+  const sections = Array.from(navAnchors).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navAnchors.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => navObserver.observe(s));
+
   // Rotating roles in hero
   const roles = P.roles;
   let ri = 0;
@@ -901,6 +1194,29 @@
   titleEl.style.transition = 'opacity 0.3s, transform 0.3s';
 
 })();
+
+// Hamburger menu
+const hamburger = document.getElementById('nav-hamburger');
+const navLinksEl = document.getElementById('nav-links');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  navLinksEl.classList.toggle('open');
+});
+// Close menu when a nav link is clicked
+navLinksEl.addEventListener('click', e => {
+  if (e.target.tagName === 'A') {
+    hamburger.classList.remove('open');
+    navLinksEl.classList.remove('open');
+  }
+});
+
+function toggleCVMenu(e) {
+  e.stopPropagation();
+  document.getElementById('cv-menu').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  document.getElementById('cv-menu')?.classList.remove('open');
+});
 </script>
 </body>
 </html>

@@ -20,8 +20,9 @@ window.PROFILE = {
   location: "Bangkok, Thailand",
   email: "piman.pulsiri@gmail.com",
   phone: "+66 80 628 5511",
-  linkedin: "Piman_Pulsirisombut",
-  linkedinUrl: "https://linkedin.com/in/Piman_Pulsirisombut",
+  linkedin: "piman-pulsirisombut",
+  linkedinUrl: "https://www.linkedin.com/in/piman-pulsirisombut-661657209",
+  portfolioUrl: "https://pimanpulsiri.github.io/portfolio/",
   photo: "assets/profile.png",
 
   // ── Summary ────────────────────────────────────────────────
@@ -186,6 +187,10 @@ window.PROFILE = {
       "Jira · Confluence",
       "Figma (Production UX/UI)"
     ],
+    "Languages": [
+      "Thai (Native)",
+      "English (Professional Working Proficiency)"
+    ],
     "AI & Innovation": [
       "AI-Augmented BA Delivery",
       "Prompt Engineering",
@@ -225,6 +230,25 @@ window.PROFILE = {
       detail: "Recognised as top-performing employee within first 2 years of tenure — outstanding early impact",
       icon: "🌟"
     }
+  ],
+
+  // ── Certifications ──────────────────────────────────────────
+  certifications: [
+    { name: "KBTG AI SDLC 101",                                          issuer: "KBTG", date: "Apr 2026", category: "AI & Technology" },
+    { name: "Neo4j Graph & GenAI Workshop",                               issuer: "KBTG", date: "Feb 2026", category: "AI & Technology" },
+    { name: "BA Development Program: Advanced BA Functional Skill",       issuer: "KBTG", date: "Aug 2025", category: "Business Analysis" },
+    { name: "BA Development Program: Consultative",                       issuer: "KBTG", date: "Jul 2025", category: "Business Analysis" },
+    { name: "Project Management Essential",                               issuer: "KBTG", date: "Feb 2025", category: "Project & Delivery" },
+    { name: "Work Smarter: Strategy for Enhance Productivity",            issuer: "KBTG", date: "Oct 2025", category: "Project & Delivery" },
+    { name: "New Era for Business Analyst",                               issuer: "KBTG", date: "Oct 2024", category: "Business Analysis" },
+    { name: "Storytelling with Data",                                     issuer: "KBTG", date: "Dec 2024", category: "Data & Analytics" },
+    { name: "High Impact Presentation",                                   issuer: "KBTG", date: "Nov 2024", category: "Communication" },
+    { name: "People Intelligence with MBTI",                              issuer: "KBTG", date: "Dec 2024", category: "Communication" },
+    { name: "Future of Finance Innovator Program",                        issuer: "KBTG", date: "Dec 2023 – Mar 2024", category: "Finance & Innovation" },
+    { name: "Agile 201: Agile in Practice",                               issuer: "KBTG", date: "Nov 2022", category: "Project & Delivery" },
+    { name: "Oracle ULA Knowledge Sharing",                               issuer: "KBTG", date: "Sep 2022", category: "AI & Technology" },
+    { name: "Analytical Thinking for Effective Work",                     issuer: "KBTG", date: "Jun 2022", category: "Data & Analytics" },
+    { name: "Master of One Page Summary",                                 issuer: "KBTG", date: "Jan 2023", category: "Communication" },
   ],
 
   // ── Education ───────────────────────────────────────────────

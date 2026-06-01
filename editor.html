@@ -281,6 +281,19 @@
 </div>
 
 <script>
+// ── PIN Gate ───────────────────────────────────────────────────────────────
+(function() {
+  const PIN = '080628';
+  const SESSION_KEY = 'editor_auth';
+  if (sessionStorage.getItem(SESSION_KEY) === PIN) return; // already authenticated this tab session
+  const entered = prompt('🔒 Enter PIN to access editor:');
+  if (entered !== PIN) {
+    document.documentElement.innerHTML = '<body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#1A2E2A;color:#fff;"><div style="text-align:center"><div style="font-size:3rem">🔒</div><p style="margin-top:12px;opacity:.7">Access denied</p></div></body>';
+    throw new Error('Unauthorized');
+  }
+  sessionStorage.setItem(SESSION_KEY, PIN);
+})();
+
 // ── State ──────────────────────────────────────────────────────────────────
 let DATA = {};
 let saveTimer = null;
