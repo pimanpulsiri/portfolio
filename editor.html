@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Editor — Piman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="data/data.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #F4F7F5;
+      --sidebar:  #1A2E2A;
+      --primary:  #1D4E5E;
+      --accent:   #5BA08A;
+      --warm:     #9B7B5E;
+      --gold:     #C8A850;
+      --text:     #1A2B35;
+      --muted:    #5A7080;
+      --border:   #D0E0D8;
+      --card:     #FFFFFF;
+      --danger:   #DC5050;
+      --success:  #3A9E6A;
+      --input-bg: #F8FAF9;
+      --radius:   10px;
+      --font:     'Inter', system-ui, sans-serif;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+
+    /* ── Header ── */
+    #header {
+      height: 56px; background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 20px; gap: 16px; flex-shrink: 0;
+      z-index: 10; box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+    }
+    .header-logo { font-weight: 700; font-size: 1rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .header-logo .dot { color: var(--accent); font-size: 1.4rem; line-height: 1; }
+    .header-logo .badge {
+      font-size: 0.65rem; font-weight: 700; background: rgba(91,160,138,0.15);
+      color: var(--accent); padding: 2px 8px; border-radius: 999px; letter-spacing: 0.06em;
+    }
+    .header-spacer { flex: 1; }
+    .save-indicator {
+      font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+      background: rgba(58,158,106,0.12); color: var(--success); opacity: 0; transition: opacity 0.4s;
+    }
+    .save-indicator.show { opacity: 1; }
+    .btn-sm {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #2a6a80; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { filter: brightness(0.9); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid transparent; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; }
+    .btn-danger:hover { background: rgba(220,80,80,0.08); border-color: var(--danger); }
+
+    /* ── Layout ── */
+    #layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 220px; background: var(--sidebar); overflow-y: auto; flex-shrink: 0;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-section-label {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); padding: 20px 16px 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+      cursor: pointer; border-radius: 0; transition: all 0.15s; margin: 1px 8px;
+      border-radius: 8px; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 500;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: rgba(91,160,138,0.25); color: white; }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer {
+      margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.45);
+      font-size: 0.78rem; text-decoration: none; padding: 8px 0;
+    }
+    .sidebar-footer a:hover { color: rgba(255,255,255,0.8); }
+
+    /* ── Main Content ── */
+    #main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+    .section-title {
+      font-size: 1.3rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 4px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-subtitle { font-size: 0.84rem; color: var(--muted); margin-bottom: 24px; }
+
+    /* ── Forms ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.span2 { grid-column: 1 / -1; }
+    label { font-size: 0.78rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+    input[type=text], input[type=email], input[type=tel], textarea, select {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-family: var(--font); font-size: 0.88rem;
+      background: var(--input-bg); color: var(--text); transition: border 0.2s;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); background: white; }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* ── Cards (for list items) ── */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+      cursor: pointer; user-select: none; background: var(--card);
+    }
+    .card-header:hover { background: #F8FAF9; }
+    .card-icon { font-size: 1.1rem; }
+    .card-title { flex: 1; font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+    .card-toggle { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; }
+    .card.open .card-toggle { transform: rotate(180deg); }
+    .card-body { display: none; padding: 18px; border-top: 1px solid var(--border); background: #FAFCFB; }
+    .card.open .card-body { display: block; }
+    .card-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+    /* Bullet list editor */
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .bullet-item {
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .bullet-item textarea {
+      flex: 1; min-height: 54px; font-size: 0.85rem;
+    }
+    .bullet-item .btn-danger { flex-shrink: 0; margin-top: 4px; font-size: 1rem; padding: 4px 8px; }
+
+    /* Chips editor */
+    .chips-editor { display: flex; flex-direction: column; gap: 10px; }
+    .chip-row { display: flex; align-items: center; gap: 8px; }
+    .chip-row input { font-size: 0.82rem; }
+
+    /* Skills group editor */
+    .skill-group-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .skill-group-header { display: flex; align-items: center; padding: 12px 16px; gap: 10px; background: var(--bg); }
+    .skill-group-header input { flex: 1; font-weight: 600; border: 1px solid var(--border); }
+    .skill-chips-wrap { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip-tag {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+      background: rgba(91,160,138,0.12); color: var(--primary); border-radius: 999px;
+      font-size: 0.78rem; font-weight: 500;
+    }
+    .chip-tag button { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 0; line-height: 1; }
+    .chip-tag button:hover { color: var(--danger); }
+    .add-chip { display: flex; gap: 8px; padding: 0 16px 12px; }
+    .add-chip input { font-size: 0.82rem; }
+    .add-chip button { flex-shrink: 0; background: var(--accent); color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+
+    /* Stats editor */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-card input { text-align: center; }
+    .stat-card label { display: block; text-align: center; }
+
+    /* Add button */
+    .add-btn {
+      display: flex; align-items: center; gap: 8px; padding: 12px 18px;
+      border: 2px dashed var(--border); border-radius: var(--radius); color: var(--muted);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; width: 100%;
+      background: transparent; font-family: var(--font); transition: all 0.2s;
+    }
+    .add-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(91,160,138,0.05); }
+
+    /* Export modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 14px; width: 680px; max-height: 80vh;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    .modal-header h3 { flex: 1; font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .modal-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .modal-body textarea { font-family: 'Courier New', monospace; font-size: 0.78rem; min-height: 360px; background: #1A2B35; color: #E0EEE8; border-color: #334; border-radius: 8px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    .divider-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); margin: 20px 0 10px; display: flex; align-items: center; gap: 10px;
+    }
+    .divider-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .section-block { margin-bottom: 28px; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <div class="header-logo">
+    <span>✏️</span>
+    <span>Portfolio Editor</span>
+    <span class="badge">LOCAL</span>
+  </div>
+  <span class="save-indicator" id="save-indicator">✓ Saved</span>
+  <div class="header-spacer"></div>
+  <button class="btn-sm btn-ghost" onclick="resetToDefault()">↺ Reset</button>
+  <button class="btn-sm btn-success" onclick="showExportModal()">⬇ Export data.js</button>
+  <a href="index.html" target="_blank" class="btn-sm btn-primary">👁 View Portfolio</a>
+</div>
+
+<!-- Layout -->
+<div id="layout">
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="sidebar-section-label">Profile</div>
+    <div class="nav-item active" onclick="navigate('personal')" data-id="personal">
+      <span class="nav-icon">👤</span> Personal Info
+    </div>
+    <div class="nav-item" onclick="navigate('summary')" data-id="summary">
+      <span class="nav-icon">📝</span> Summary & Roles
+    </div>
+    <div class="nav-item" onclick="navigate('stats')" data-id="stats">
+      <span class="nav-icon">📊</span> Key Stats
+    </div>
+    <div class="sidebar-section-label">Content</div>
+    <div class="nav-item" onclick="navigate('experience')" data-id="experience">
+      <span class="nav-icon">💼</span> Experience
+    </div>
+    <div class="nav-item" onclick="navigate('projects')" data-id="projects">
+      <span class="nav-icon">🚀</span> Projects
+    </div>
+    <div class="nav-item" onclick="navigate('skills')" data-id="skills">
+      <span class="nav-icon">🔧</span> Skills
+    </div>
+    <div class="nav-item" onclick="navigate('awards')" data-id="awards">
+      <span class="nav-icon">🏆</span> Awards
+    </div>
+    <div class="nav-item" onclick="navigate('education')" data-id="education">
+      <span class="nav-icon">🎓</span> Education
+    </div>
+    <div class="sidebar-footer">
+      <a href="index.html" target="_blank">👁 View Portfolio →</a>
+      <a href="#" onclick="resetToDefault(); return false;">↺ Reset to original</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div id="main"></div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>📄</span>
+      <h3>Export data.js</h3>
+      <button class="btn-sm btn-ghost" onclick="closeExportModal()">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">
+        Copy the code below and replace the contents of <strong>data/data.js</strong> with it.
+        Then refresh your portfolio.
+      </p>
+      <textarea id="export-content" readonly></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-ghost" onclick="copyExport()">📋 Copy All</button>
+      <button class="btn-sm btn-success" onclick="downloadExport()">⬇ Download data.js</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let DATA = {};
+let saveTimer = null;
+const STORAGE_KEY = 'portfolio_data';
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { DATA = JSON.parse(saved); return; } catch(e) {}
+  }
+  DATA = JSON.parse(JSON.stringify(window.PROFILE));
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  const ind = document.getElementById('save-indicator');
+  ind.classList.add('show');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => ind.classList.remove('show'), 2000);
+}
+
+function autoSave() { clearTimeout(saveTimer); setTimeout(saveData, 400); }
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+const SECTIONS = {
+  personal:   { label: 'Personal Info',     icon: '👤' },
+  summary:    { label: 'Summary & Roles',   icon: '📝' },
+  stats:      { label: 'Key Stats',         icon: '📊' },
+  experience: { label: 'Work Experience',   icon: '💼' },
+  projects:   { label: 'Key Projects',      icon: '🚀' },
+  skills:     { label: 'Skills & Expertise',icon: '🔧' },
+  awards:     { label: 'Awards',            icon: '🏆' },
+  education:  { label: 'Education',         icon: '🎓' },
+};
+
+let currentSection = 'personal';
+
+function navigate(id) {
+  currentSection = id;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === id);
+  });
+  renderSection(id);
+}
+
+function renderSection(id) {
+  const main = document.getElementById('main');
+  const s = SECTIONS[id];
+  let html = `<div class="section-title">${s.icon} ${s.label}</div>`;
+  switch(id) {
+    case 'personal':   html += renderPersonal();   break;
+    case 'summary':    html += renderSummary();    break;
+    case 'stats':      html += renderStats();      break;
+    case 'experience': html += renderExperience(); break;
+    case 'projects':   html += renderProjects();   break;
+    case 'skills':     html += renderSkills();     break;
+    case 'awards':     html += renderAwards();     break;
+    case 'education':  html += renderEducation();  break;
+  }
+  main.innerHTML = html;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function input(path, label, val, placeholder='') {
+  return `<div class="field"><label>${label}</label><input type="text" value="${esc(val)}" placeholder="${esc(placeholder)}" oninput="setPath('${path}', this.value)" /></div>`;
+}
+function textarea(path, label, val, rows=3) {
+  return `<div class="field span2"><label>${label}</label><textarea rows="${rows}" oninput="setPath('${path}', this.value)">${esc(val)}</textarea></div>`;
+}
+function setPath(path, value) {
+  const keys = path.split('.');
+  let obj = DATA;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = /^\d+$/.test(keys[i]) ? parseInt(keys[i]) : keys[i];
+    obj = obj[k];
+  }
+  const last = keys[keys.length - 1];
+  obj[/^\d+$/.test(last) ? parseInt(last) : last] = value;
+  autoSave();
+}
+
+// ── Section Renderers ────────────────────────────────────────────────────────
+
+function renderPersonal() {
+  const d = DATA;
+  return `<div class="section-subtitle">Basic contact and identity information</div>
+  <div class="form-grid">
+    ${input('name', 'Full Name', d.name)}
+    ${input('nameDisplay', 'Display Name (HTML allowed)', d.nameDisplay)}
+    ${input('title', 'Job Title', d.title)}
+    ${input('location', 'Location', d.location)}
+    ${input('email', 'Email', d.email)}
+    ${input('phone', 'Phone', d.phone)}
+    ${input('linkedin', 'LinkedIn Handle', d.linkedin)}
+    ${input('linkedinUrl', 'LinkedIn URL', d.linkedinUrl)}
+    ${input('photo', 'Photo Path', d.photo, 'assets/profile.png')}
+  </div>`;
+}
+
+function renderSummary() {
+  const d = DATA;
+  let rolesHtml = (d.roles||[]).map((r,i) => `
+    <div class="chip-row">
+      <input type="text" value="${esc(r)}" oninput="DATA.roles[${i}]=this.value;autoSave()" />
+      <button class="btn-sm btn-danger" onclick="DATA.roles.splice(${i},1);navigate('summary')">✕</button>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Your professional summary and rotating role titles</div>
+  <div class="form-grid full">
+    <div class="field span2">
+      <label>Professional Summary</label>
+      <textarea rows="6" oninput="DATA.summary=this.value;autoSave()">${esc(d.summary)}</textarea>
+    </div>
+    <div class="divider-label">Rotating Role Titles (shown in hero section)</div>
+    <div class="chips-editor" id="roles-list">${rolesHtml}</div>
+    <button class="add-btn" onclick="DATA.roles.push('New Role');navigate('summary')">+ Add Role</button>
+  </div>`;
+}
+
+function renderStats() {
+  const stats = DATA.stats || [];
+  let cards = stats.map((s,i) => `
+    <div class="stat-card">
+      <div class="field"><label>Value</label><input type="text" value="${esc(s.value)}" oninput="DATA.stats[${i}].value=this.value;autoSave()" /></div>
+      <div class="field" style="margin-top:8px"><label>Label</label><input type="text" value="${esc(s.label)}" oninput="DATA.stats[${i}].label=this.value;autoSave()" /></div>
+    </div>`).join('');
+  return `<div class="section-subtitle">4 key metrics shown in the hero section</div>
+  <div class="stats-grid">${cards}</div>`;
+}
+
+function renderExperience() {
+  const exp = DATA.experience || [];
+  let cards = exp.map((e, i) => `
+    <div class="card" id="exp-card-${i}">
+      <div class="card-header" onclick="toggleCard('exp-card-${i}')">
+        <span class="card-icon">💼</span>
+        <div style="flex:1"><div class="card-title">${esc(e.role)}</div><div class="card-sub">${esc(e.company)} · ${esc(e.period)}</div></div>
+        <button class="btn-danger" onclick="event.stopPropagation();DATA.experience.splice(${i},1);navigate('experience')">Delete</button>
+        <span class="card-toggle">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          ${input(`experience.${i}.role`,'Role / Title', e.role)}
+          ${input(`experience.${i}.company`,'Company', e.company)}
+          ${input(`experience.${i}.period`,'Period', e.period, 'Jan 2023 – Present')}
+          ${input(`experience.${i}.location`,'Location', e.location)}
+          ${input(`experience.${i}.type`,'Type', e.type, 'Full-time')}
+        </div>
+        <div class="divider-label">Highlights (bullet points)</div>
+        <ul class="bullet-list" id="exp-bullets-${i}">
+          ${(e.highlights||[]).map((h,j) => `
+            <li class="bullet-item">
+              <textarea oninput="DATA.experience[${i}].highlights[${j}]=this.value;autoSave()">${esc(h)}</textarea>
+              <button class="btn-danger" onclick="DATA.experience[${i}].highlights.splice(${j},1);navigate('experience')">✕</button>
+            </li>`).join('')}
+        </ul>
+        <button class="add-btn" style="margin-top:8px" onclick="DATA.experience[${i}].highlights.push('');navigate('experience')">+ Add Bullet</button>
+        <div class="divider-label">Tags</div>
+        <div class="skill-chips-wrap">
+          ${(e.tags||[]).map((t,j) => `<span class="chip-tag">${esc(t)}<button onclick="DATA.experience[${i}].tags.splice(${j},1);navigate('experience')">✕</button></span>`).join('')}
+        </div>
+        <div class="add-chip">
+          <input type="text" id="exp-tag-input-${i}" placeholder="New tag..." onkeydown="if(event.key==='Enter'){addExpTag(${i});}" />
+          <button onclick="addExpTag(${i})">Add</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Work history shown as timeline cards</div>
+  ${cards}
+  <button class="add-btn" onclick="DATA.experience.push({role:'New Role',company:'Company Name',period:'',location:'',type:'Full-time',highlights:[],tags:[]});navigate('experience')">+ Add Experience</button>`;
+}
+
+function addExpTag(i) {
+  const inp = document.getElementById(`exp-tag-input-${i}`);
+  if (inp.value.trim()) {
+    if (!DATA.experience[i].tags) DATA.experience[i].tags = [];
+    DATA.experience[i].tags.push(inp.value.trim());
+    navigate('experience');
+  }
+}
+
+function renderProjects() {
+  const projs = DATA.projects || [];
+  const colorOptions = ['#1D4E5E','#2E7D68','#5BA08A','#9B7B5E','#3A6B8A','#6B5EA8'].map(c => `<option value="${c}" ${projs[0]&&projs[0].color===c?'selected':''}>${c}</option>`).join('');
+
+  let cards = projs.map((p, i) => `
+    <div class="card" id="proj-card-${i}">
+      <div class="card-header" onclick="toggleCard('proj-card-${i}')">
+        <span class="card-icon">${esc(p.icon)||'🚀'}</span>
+        <div style="flex:1"><div class="card-title">${esc(p.name)}</div><div class="card-sub">${esc(p.role)} · ${esc(p.status)}</div></div>
+        <button class="btn-danger" onclick="event.stopPropagation();DATA.projects.splice(${i},1);navigate('projects')">Delete</button>
+        <span class="card-toggle">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          ${input(`projects.${i}.name`,'Project Name', p.name)}
+          ${input(`projects.${i}.role`,'Your Role', p.role)}
+          ${input(`projects.${i}.company`,'Company', p.company)}
+          <div class="field">
+            <label>Status</label>
+            <select onchange="DATA.projects[${i}].status=this.value;autoSave()">
+              <option ${p.status==='Ongoing'?'selected':''}>Ongoing</option>
+              <option ${p.status==='Delivered'?'selected':''}>Delivered</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Card Icon (emoji)</label>
+            <input type="text" value="${esc(p.icon)}" oninput="DATA.projects[${i}].icon=this.value;autoSave()" />
+          </div>
+          <div class="field">
+            <label>Accent Color</label>
+            <input type="text" value="${esc(p.color)}" oninput="DATA.projects[${i}].color=this.value;autoSave()" placeholder="#1D4E5E" />
+          </div>
+        </div>
+        ${textarea(`projects.${i}.description`, 'Description', p.description, 3)}
+        <div class="divider-label">Impact Points</div>
+        <ul class="bullet-list">
+          ${(p.impact||[]).map((h,j) => `
+            <li class="bullet-item">
+              <textarea oninput="DATA.projects[${i}].impact[${j}]=this.value;autoSave()">${esc(h)}</textarea>
+              <button class="btn-danger" onclick="DATA.projects[${i}].impact.splice(${j},1);navigate('projects')">✕</button>
+            </li>`).join('')}
+        </ul>
+        <button class="add-btn" style="margin-top:8px" onclick="DATA.projects[${i}].impact.push('');navigate('projects')">+ Add Impact Point</button>
+        <div class="divider-label">Tags</div>
+        <div class="skill-chips-wrap">
+          ${(p.tags||[]).map((t,j) => `<span class="chip-tag">${esc(t)}<button onclick="DATA.projects[${i}].tags.splice(${j},1);navigate('projects')">✕</button></span>`).join('')}
+        </div>
+        <div class="add-chip">
+          <input type="text" id="proj-tag-input-${i}" placeholder="New tag..." onkeydown="if(event.key==='Enter'){addProjTag(${i});}"/>
+          <button onclick="addProjTag(${i})">Add</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Featured project cards with impact metrics</div>
+  ${cards}
+  <button class="add-btn" onclick="DATA.projects.push({name:'New Project',role:'Business Analyst',company:'',status:'Delivered',description:'',impact:[],tags:[],icon:'🚀',color:'#1D4E5E'});navigate('projects')">+ Add Project</button>`;
+}
+
+function addProjTag(i) {
+  const inp = document.getElementById(`proj-tag-input-${i}`);
+  if (inp.value.trim()) {
+    if (!DATA.projects[i].tags) DATA.projects[i].tags = [];
+    DATA.projects[i].tags.push(inp.value.trim());
+    navigate('projects');
+  }
+}
+
+function renderSkills() {
+  const skills = DATA.skills || {};
+  let groupsHtml = Object.entries(skills).map(([group, chips], gi) => `
+    <div class="skill-group-card">
+      <div class="skill-group-header">
+        <input type="text" value="${esc(group)}" onchange="renameSkillGroup('${esc(group)}', this.value)" style="font-weight:700;font-size:0.88rem;" />
+        <button class="btn-danger" onclick="deleteSkillGroup('${esc(group)}')">Delete Group</button>
+      </div>
+      <div class="skill-chips-wrap">
+        ${chips.map((c,ci) => `<span class="chip-tag">${esc(c)}<button onclick="DATA.skills['${esc(group)}'].splice(${ci},1);navigate('skills')">✕</button></span>`).join('')}
+      </div>
+      <div class="add-chip">
+        <input type="text" id="skill-input-${gi}" placeholder="Add skill..." onkeydown="if(event.key==='Enter'){addSkill('${esc(group)}',${gi});}"/>
+        <button onclick="addSkill('${esc(group)}',${gi})">Add</button>
+      </div>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Skill categories and individual skills shown as chips</div>
+  ${groupsHtml}
+  <button class="add-btn" onclick="DATA.skills['New Group']=[''];navigate('skills')">+ Add Skill Group</button>`;
+}
+
+function renameSkillGroup(oldName, newName) {
+  if (oldName === newName) return;
+  const val = DATA.skills[oldName];
+  const newSkills = {};
+  Object.entries(DATA.skills).forEach(([k,v]) => { newSkills[k === oldName ? newName : k] = v; });
+  DATA.skills = newSkills;
+  autoSave(); navigate('skills');
+}
+function deleteSkillGroup(name) {
+  delete DATA.skills[name]; navigate('skills');
+}
+function addSkill(group, gi) {
+  const inp = document.getElementById(`skill-input-${gi}`);
+  if (inp.value.trim()) { DATA.skills[group].push(inp.value.trim()); navigate('skills'); }
+}
+
+function renderAwards() {
+  const awards = DATA.awards || [];
+  let cards = awards.map((a,i) => `
+    <div class="card" id="award-card-${i}">
+      <div class="card-header" onclick="toggleCard('award-card-${i}')">
+        <span class="card-icon">${esc(a.icon)||'🏆'}</span>
+        <div style="flex:1"><div class="card-title">${esc(a.title)}</div><div class="card-sub">${esc(a.org)} · ${esc(a.date)}</div></div>
+        <button class="btn-danger" onclick="event.stopPropagation();DATA.awards.splice(${i},1);navigate('awards')">Delete</button>
+        <span class="card-toggle">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          ${input(`awards.${i}.title`,'Award Title', a.title)}
+          ${input(`awards.${i}.org`,'Organisation', a.org)}
+          ${input(`awards.${i}.date`,'Date', a.date, 'May 2025')}
+          ${input(`awards.${i}.icon`,'Icon (emoji)', a.icon)}
+        </div>
+        ${textarea(`awards.${i}.detail`, 'Detail / Description', a.detail, 2)}
+      </div>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Awards and recognition cards</div>
+  ${cards}
+  <button class="add-btn" onclick="DATA.awards.push({title:'New Award',org:'',date:'',icon:'🏆',detail:''});navigate('awards')">+ Add Award</button>`;
+}
+
+function renderEducation() {
+  const edu = DATA.education || [];
+  let cards = edu.map((e,i) => `
+    <div class="card open" id="edu-card-${i}">
+      <div class="card-header" onclick="toggleCard('edu-card-${i}')">
+        <span class="card-icon">🎓</span>
+        <div style="flex:1"><div class="card-title">${esc(e.degree)}</div><div class="card-sub">${esc(e.school)} · ${esc(e.period)}</div></div>
+        <button class="btn-danger" onclick="event.stopPropagation();DATA.education.splice(${i},1);navigate('education')">Delete</button>
+        <span class="card-toggle">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          ${input(`education.${i}.degree`,'Degree', e.degree)}
+          ${input(`education.${i}.school`,'School / University', e.school)}
+          ${input(`education.${i}.location`,'Location', e.location)}
+          ${input(`education.${i}.period`,'Period', e.period, '2017 – 2021')}
+          ${input(`education.${i}.gpa`,'GPA', e.gpa, '3.21 / 4.00')}
+        </div>
+        ${textarea(`education.${i}.note`, 'Relevant Notes', e.note, 2)}
+      </div>
+    </div>`).join('');
+
+  return `<div class="section-subtitle">Academic background</div>
+  ${cards}
+  <button class="add-btn" onclick="DATA.education.push({degree:'',school:'',location:'',period:'',gpa:'',note:''});navigate('education')">+ Add Education</button>`;
+}
+
+// ── Card Toggle ───────────────────────────────────────────────────────────────
+function toggleCard(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+
+// ── Export ───────────────────────────────────────────────────────────────────
+function generateDataJs() {
+  return `/**
+ * ============================================================
+ *  PIMAN'S PORTFOLIO — EDITABLE PROFILE DATA
+ *  Edit via editor.html or modify this file directly.
+ *  Save the file, then refresh index.html in your browser.
+ * ============================================================
+ */
+const PROFILE = ${JSON.stringify(DATA, null, 2)};
+`;
+}
+
+function showExportModal() {
+  document.getElementById('export-content').value = generateDataJs();
+  document.getElementById('export-modal').classList.add('show');
+}
+function closeExportModal() {
+  document.getElementById('export-modal').classList.remove('show');
+}
+function copyExport() {
+  navigator.clipboard.writeText(document.getElementById('export-content').value)
+    .then(() => { document.querySelector('.modal-footer .btn-ghost').textContent = '✓ Copied!'; });
+}
+function downloadExport() {
+  const blob = new Blob([generateDataJs()], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'data.js';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────────────
+function resetToDefault() {
+  if (!confirm('Reset all changes and go back to the original data?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  DATA = JSON.parse(JSON.stringify(window.PROFILE));
+  navigate(currentSection);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadData();
+navigate('personal');
+</script>
+</body>
+</html>
